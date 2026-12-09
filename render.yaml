@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: proofpath-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    disk: { name: files, mountPath: /data, sizeGB: 5 }
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: DATABASE_URL, sync: false }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: JWT_SECRET_KEY, generateValue: true }
+      - { key: FRONTEND_URL, sync: false }
+      - { key: ADMIN_EMAIL, sync: false }
