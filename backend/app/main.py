@@ -8,6 +8,7 @@ from .core.config import settings
 from .core.db import Base, engine, SessionLocal
 from . import models
 from .models import Plan
+from .services import get_setting, set_setting
 from .api import account, career, studio, dashboard_admin, tools
 
 logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","logger":"%(name)s","msg":"%(message)s"}')
@@ -24,14 +25,23 @@ BANNER = r"""
 """
 
 def seed(db):
+    def pack(pid, credits, rupees, extra):
+        return Plan(id=pid, name=f"{credits} credits", kind="package", price_inr_paise=rupees * 100, credits=credits,
+                    features=json.dumps([f"{credits} AI credits, one-time purchase", extra, "Credits do not expire", "ProofPath Studio stays free"]))
     defaults = [
       Plan(id="free", name="Free", kind="free", price_inr_paise=0, credits=settings.FREE_SIGNUP_CREDITS, features=json.dumps(["30 starting AI credits", "Basic resume analysis", "Basic GitHub analysis", "Limited mock interviews", "All ProofPath Studio tools: free forever"])),
-      Plan(id="pro", name="Pro", kind="subscription", price_inr_paise=19900, credits=500, features=json.dumps(["500 AI credits / 30 days", "Advanced resume analysis", "More mock interviews", "Advanced job matching", "Personalised roadmap", "Studio: free"])),
-      Plan(id="premium", name="Premium", kind="subscription", price_inr_paise=39900, credits=1200, features=json.dumps(["1,200 AI credits / 30 days", "Everything in Pro", "Higher usage limits", "Career analytics", "Studio: free"])),
-      Plan(id="pack-100", name="100 credits", kind="package", price_inr_paise=9900, credits=100, features=json.dumps(["One-time pack"])),
-      Plan(id="pack-300", name="300 credits", kind="package", price_inr_paise=24900, credits=300, features=json.dumps(["One-time pack"]))]
+      pack("topup-300", 300, 19, "Great for trying every AI tool"),
+      pack("topup-520", 520, 36, "Resume, GitHub and interview practice"),
+      pack("topup-700", 700, 45, "Extended interview preparation"),
+      pack("topup-1200", 1200, 149, "Best for heavy daily use")]
     for p in defaults:
         if not db.get(Plan, p.id): db.add(p)
+    # One-time pricing update: retire the old plans (runs once; later admin edits are never overwritten)
+    if get_setting(db, "pricing_v2", "") != "done":
+        for pid in ("pro", "premium", "pack-100", "pack-300"):
+            old = db.get(Plan, pid)
+            if old: old.active = False
+        set_setting(db, "pricing_v2", "done")
     db.commit()
 
 @asynccontextmanager

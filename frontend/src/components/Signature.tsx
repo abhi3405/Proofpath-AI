@@ -4,7 +4,7 @@ export default function Signature({ small = false }: { small?: boolean }) {
   return (
     <span className={'sig' + (small ? ' small' : '')} title="Developed and integrated in India by Abhinn" aria-label="Developed and integrated in India by Abhinn">
       <span className="sig-in">
-        <svg className="sig-chakra" viewBox="0 0 24 24" fill="none" stroke="#3b5bdb" strokeWidth="0.7" aria-hidden="true"><circle cx="12" cy="12" r="10" strokeWidth="1.2" /><circle cx="12" cy="12" r="2" fill="#3b5bdb" />{spokes}</svg>
+        <svg className="sig-chakra" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.8" aria-hidden="true"><circle cx="12" cy="12" r="10" strokeWidth="1.2" /><circle cx="12" cy="12" r="2" fill="currentColor" />{spokes}</svg>
         <span>Developed and integrated in India by <b>Abhinn</b></span>
       </span>
     </span>

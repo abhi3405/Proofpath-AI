@@ -1,8 +1,8 @@
 @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-:root { --bg:#0b1020; --panel:#121933; --panel2:#182042; --line:#252f57; --text:#e8ecff; --muted:#9aa5cf; --accent:#7c83ff; --accent2:#38bdf8; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --saffron:#ff9933; --green:#138808; --r:14px; }
-:root[data-theme=light] { --bg:#f5f6fb; --panel:#ffffff; --panel2:#eef0fb; --line:#dfe3f3; --text:#141a33; --muted:#5b6690; }
+:root { --bg:#0a0f1f; --panel:#111a35; --panel2:#18234a; --line:#34437a; --text:#f3f5ff; --muted:#b9c2e8; --accent:#8c93ff; --accent2:#5cc8fb; --sig-a:#ffb066; --sig-b:#ffffff; --sig-c:#5ee37a; --sig-bg:#0d1630; --chakra:#a3b4ff; --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --saffron:#ff9933; --green:#138808; --r:14px; }
+:root[data-theme=light] { --bg:#f5f6fb; --panel:#ffffff; --panel2:#eef0fb; --line:#dfe3f3; --text:#141a33; --muted:#5b6690; --accent:#5a63ff; --accent2:#0b7fc0; --sig-a:#c2570a; --sig-b:#1e3a8a; --sig-c:#0b7a1f; --sig-bg:#ffffff; --chakra:#1e3a8a; }
 * { box-sizing: border-box; } html,body,#root { height:100%; margin:0; }
-body { background:var(--bg); color:var(--text); font:15px/1.55 Inter,system-ui,Segoe UI,Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+body { background:var(--bg); color:var(--text); font:15.5px/1.6 Inter,system-ui,'Segoe UI',Roboto,sans-serif; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
 a { color:var(--accent2); text-decoration:none; } h1,h2,h3 { line-height:1.2; margin:0 0 .5em; letter-spacing:-.02em; }
 h1 { font-size:clamp(1.6rem,3vw,2.2rem);} h2{font-size:1.25rem;} h3{font-size:1rem;} p{margin:.4em 0;} .muted{color:var(--muted);} .small{font-size:.85rem;}
 button,input,select,textarea { font:inherit; color:inherit; }
@@ -20,19 +20,19 @@ textarea { resize:vertical; min-height:110px; }
 table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--line); font-size:.9rem; } .scroll { overflow-x:auto; }
 .skel { background:linear-gradient(90deg,var(--panel2),var(--line),var(--panel2)); background-size:200% 100%; animation:sh 1.2s infinite; border-radius:10px; height:70px; } @keyframes sh{to{background-position:-200% 0}}
 /* layout */
-.app { display:grid; grid-template-columns:250px 1fr; min-height:100%; } .side { background:var(--panel); border-right:1px solid var(--line); padding:1rem .7rem; position:sticky; top:0; height:100vh; overflow-y:auto; display:flex; flex-direction:column; }
+.app { display:grid; grid-template-columns:250px 1fr; min-height:100%; } .side { background:var(--panel); border-right:1px solid var(--line); padding:1rem .7rem; position:sticky; top:0; height:100vh; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; }
 .brand { display:flex; align-items:center; gap:.6rem; font-weight:800; font-size:1.1rem; padding:.2rem .5rem 1rem; } .brand small { display:block; font-weight:400; color:var(--muted); font-size:.7rem; }
 .nav-h { font-size:.68rem; letter-spacing:.12em; color:var(--muted); padding:.9rem .6rem .3rem; } .nav a { display:flex; gap:.6rem; align-items:center; padding:.45rem .6rem; border-radius:9px; color:var(--text); font-size:.92rem; } .nav a:hover{background:var(--panel2)} .nav a.active{background:linear-gradient(90deg,rgba(124,131,255,.25),transparent);box-shadow:inset 2px 0 var(--accent);}
 .main { padding:1.5rem clamp(1rem,3vw,2.2rem) 5rem; min-width:0; } .top { display:none; }
 @media (max-width:900px){ .app{grid-template-columns:1fr} .side{position:fixed;inset:0 25% 0 0;z-index:30;transform:translateX(-102%);transition:.2s;height:100%} .side.open{transform:none} .top{display:flex;position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:.6rem 1rem;align-items:center;justify-content:space-between} .bottom{display:flex!important} .main{padding-bottom:6rem} }
 .bottom { display:none; position:fixed; bottom:0; left:0; right:0; background:var(--panel); border-top:1px solid var(--line); justify-content:space-around; padding:.35rem 0 calc(.35rem + env(safe-area-inset-bottom)); z-index:20 } .bottom a { display:flex; flex-direction:column; align-items:center; font-size:.68rem; color:var(--muted); gap:2px } .bottom a.active{color:var(--accent)}
 /* Abhinn signature badge: rotating tricolour border + Ashoka-chakra */
-.sig { --ang:0deg; display:inline-flex; align-items:center; gap:.55rem; padding:2px; border-radius:99px; text-decoration:none; color:var(--text); background:conic-gradient(from var(--ang),var(--saffron),#fff,var(--green),#fff,var(--saffron)); animation:spin 6s linear infinite; }
+.sig { --ang:0deg; max-width:100%; display:inline-flex; align-items:center; gap:.55rem; padding:2px; border-radius:99px; text-decoration:none; color:var(--text); background:conic-gradient(from var(--ang),var(--saffron),#fff,var(--green),#fff,var(--saffron)); animation:spin 6s linear infinite; }
 @keyframes spin { to { --ang:360deg } }
-.sig-in { display:flex; align-items:center; gap:.5rem; background:var(--bg); border-radius:99px; padding:.32rem .8rem .32rem .35rem; font-size:.78rem; white-space:nowrap; }
-.sig-chakra { width:22px; height:22px; animation:rot 24s linear infinite; flex:none } @keyframes rot{to{transform:rotate(360deg)}}
-.sig b { background:linear-gradient(90deg,var(--saffron),#fff 50%,#2fd04c); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shim 3s ease-in-out infinite alternate; font-weight:800; letter-spacing:.02em; } @keyframes shim{to{background-position:100% 0}}
-.sig.small .sig-in{font-size:.7rem;padding-right:.6rem}
+.sig-in { display:flex; align-items:center; gap:.5rem; background:var(--sig-bg); color:var(--text); border-radius:22px; padding:.4rem .85rem .4rem .4rem; font-size:.82rem; font-weight:500; line-height:1.3; text-align:left; }
+.sig-chakra { width:24px; height:24px; color:var(--chakra); animation:rot 24s linear infinite; flex:none } @keyframes rot{to{transform:rotate(360deg)}}
+.sig b { background:linear-gradient(90deg,var(--sig-a),var(--sig-b) 50%,var(--sig-c)); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shim 3s ease-in-out infinite alternate; font-weight:800; letter-spacing:.02em; } @keyframes shim{to{background-position:100% 0}}
+.sig.small .sig-in{font-size:.76rem;padding-right:.7rem}
 @media (prefers-reduced-motion:reduce){ .sig,.sig-chakra,.sig b{animation:none} }
 /* landing */
 .hero { padding:5rem 1rem 3rem; text-align:center; background:radial-gradient(60% 60% at 50% 0%,rgba(124,131,255,.28),transparent); } .hero h1 { font-size:clamp(2rem,6vw,3.6rem); max-width:900px; margin:.5rem auto; }

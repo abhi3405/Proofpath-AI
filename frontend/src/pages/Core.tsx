@@ -60,19 +60,25 @@ function loadRzp() { return new Promise<void>((res, rej) => { if (window.Razorpa
 
 export function Credits({ view }: { view: 'credits' | 'pricing' | 'payments' }) {
   const plans = useAsync(() => api('/credits/plans'), []); const cr = useAsync(() => api('/credits'), []); const pay = useAsync(() => api('/payments'), [])
-  const [err, setErr] = useState<any>(); const t = useToast(); const [sp] = [new URLSearchParams(location.search)]
+  const [err, setErr] = useState<any>(); const [busyId, setBusyId] = useState(''); const t = useToast(); const [sp] = [new URLSearchParams(location.search)]
   const buy = async (plan: any, provider: string) => {
-    setErr(null)
+    setErr(null); setBusyId(plan.id + provider)
     try {
       const o = await post('/payments/create-order', { plan_id: plan.id, provider })
       if (o.provider === 'stripe') { location.href = o.checkout_url; return }
       await loadRzp()
       new window.Razorpay({ key: o.key_id, order_id: o.order_id, amount: o.amount, currency: o.currency, name: o.name, description: o.description,
         handler: async (r: any) => { try { await post('/payments/razorpay/verify', { order_id: r.razorpay_order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature }); t('Payment verified. Credits added.'); cr.reload(); pay.reload() } catch (e) { setErr(e) } } }).open()
-    } catch (e) { setErr(e) }
+    } catch (e: any) {
+      console.error('Payment error:', e)
+      setErr(new Error(e?.status === 502 || e?.status === 503 ? 'Payments are temporarily unavailable. Please try again in a few minutes.' : (e?.message || 'Payment could not be started.')))
+    }
+    setBusyId('')
   }
   if (plans.loading || cr.loading) return <Skeleton />
   const g = plans.data.gateways
+  const paid = plans.data.plans.filter((p: any) => p.kind !== 'free' && p.credits > 0)
+  const bestId = paid.length ? paid.reduce((a: any, b: any) => (b.price_inr / b.credits < a.price_inr / a.credits ? b : a)).id : ''
   return <div className="stack"><h1>{view === 'credits' ? 'My AI Credits' : view === 'pricing' ? 'Pricing & Plans' : 'Payment History'}</h1>
     <div className="alert ok">{plans.data.studio_note}</div><ErrorBox e={err || cr.error} />
     {sp.get('status') === 'success' && <div className="alert ok">Payment received. Credits are added after the gateway confirms it (usually seconds).</div>}
@@ -81,7 +87,7 @@ export function Credits({ view }: { view: 'credits' | 'pricing' | 'payments' }) 
         <div className="card"><h2>Price list (credits per use)</h2><table><tbody>{Object.entries(plans.data.costs).map(([k, v]: any) => <tr key={k}><td>{k.replace(/_/g, ' ')}</td><td>{v}</td></tr>)}<tr><td>ProofPath Studio (everything)</td><td><b>0, always free</b></td></tr></tbody></table></div></div>
       <div className="card scroll"><h2>Credit ledger</h2><table><thead><tr><th>Date</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody>{cr.data.transactions.map((x: any) => <tr key={x.id}><td>{fmt(x.created_at)}</td><td style={{ color: x.amount > 0 ? 'var(--ok)' : 'var(--bad)' }}>{x.amount > 0 ? '+' : ''}{x.amount}</td><td>{x.balance_after}</td><td>{x.reason}</td></tr>)}</tbody></table></div></>}
     {view === 'pricing' && <>{!g.razorpay && !g.stripe && <div className="alert warn">No payment gateway is configured on this server yet, so purchase buttons are disabled. See the payment setup guide in DEPLOYMENT.md.</div>}
-      <div className="grid g3">{plans.data.plans.filter((p: any) => p.kind !== 'free').map((p: any) => <div className="card stack" key={p.id}><h3>{p.name}</h3><div className="stat">₹{p.price_inr}</div><div className="muted small">{p.credits} credits{p.kind === 'subscription' ? ' for 30 days (no auto-renew)' : ' one-time'}</div><ul className="small muted" style={{ paddingLeft: '1.1rem' }}>{p.features.map((f: string) => <li key={f}>{f}</li>)}</ul>
-        <div className="row">{g.razorpay && <button className="btn primary" onClick={() => buy(p, 'razorpay')}>Pay with Razorpay</button>}{g.stripe && <button className="btn" onClick={() => buy(p, 'stripe')}>Pay with Stripe</button>}</div></div>)}</div><p className="small muted">Payment mode: {g.environment}. Credits are added only after the server verifies the payment.</p></>}
+      <div className="grid g3">{plans.data.plans.filter((p: any) => p.kind !== 'free').map((p: any) => <div className="card stack" key={p.id}><div className="row spread"><h3>{p.name}</h3>{p.id === bestId && paid.length > 1 && <span className="pill ok">Best value</span>}</div><div className="stat">₹{p.price_inr}</div><div className="muted small">{p.credits} credits{p.kind === 'subscription' ? ' for 30 days (no auto-renew)' : ', one-time purchase'} · ₹{(p.price_inr / p.credits).toFixed(3)} per credit</div><ul className="small muted" style={{ paddingLeft: '1.1rem' }}>{p.features.map((f: string) => <li key={f}>{f}</li>)}</ul>
+        <div className="row">{g.razorpay && <button className="btn primary" disabled={!!busyId} onClick={() => buy(p, 'razorpay')}>{busyId === p.id + 'razorpay' ? 'Opening...' : 'Pay with Razorpay'}</button>}{g.stripe && <button className="btn" disabled={!!busyId} onClick={() => buy(p, 'stripe')}>{busyId === p.id + 'stripe' ? 'Opening...' : 'Pay with Stripe'}</button>}</div></div>)}</div><p className="small muted">Payment mode: {g.environment}. Credits are added only after the server verifies the payment.</p></>}
     {view === 'payments' && <div className="card scroll">{pay.data?.length ? <table><thead><tr><th>Date</th><th>Plan</th><th>Provider</th><th>Amount</th><th>Status</th></tr></thead><tbody>{pay.data.map((p: any) => <tr key={p.id}><td>{fmt(p.created_at)}</td><td>{p.plan_id}</td><td>{p.provider}</td><td>{p.amount} {p.currency}</td><td><span className={'pill ' + (p.status === 'paid' ? 'ok' : p.status === 'failed' ? 'bad' : 'warn')}>{p.status}</span></td></tr>)}</tbody></table> : <Empty title="No payments yet" />}</div>}</div>
 }
