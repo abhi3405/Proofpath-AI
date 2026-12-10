@@ -36,7 +36,15 @@ def dashboard(u: User = Depends(current_user), db: Session = Depends(get_db)):
     cats = db.execute(select(UserSkill.category, func.count()).where(UserSkill.user_id == u.id).group_by(UserSkill.category)).all()
     acts = db.scalars(select(AuditLog).where(AuditLog.user_id == u.id).order_by(AuditLog.id.desc()).limit(8)).all()
     docs = db.scalar(select(func.count()).select_from(Document).where(Document.user_id == u.id))
-    return {"user": {"name": u.name, "plan": u.plan}, "credits": {"balance": balance(db, u.id), "used_this_month": int(used or 0)},
+    n_jobs = db.scalar(select(func.count()).select_from(JobMatch).where(JobMatch.user_id == u.id)) or 0
+    checklist = [
+        {"key": "verify", "label": "Verify your email", "done": bool(u.verified), "to": None},
+        {"key": "resume", "label": "Upload and analyze your resume", "done": last_r is not None, "to": "/resume"},
+        {"key": "job", "label": "Compare your resume with a job description", "done": n_jobs > 0, "to": "/jobs"},
+        {"key": "github", "label": "Analyze a GitHub project", "done": len(repos) > 0, "to": "/github"},
+        {"key": "interview", "label": "Finish a mock interview", "done": any(i.score is not None for i in ivs), "to": "/interview"},
+        {"key": "studio", "label": "Create a document in ProofPath Studio", "done": (docs or 0) > 0, "to": "/studio/new"}]
+    return {"checklist": checklist, "user": {"name": u.name, "plan": u.plan}, "credits": {"balance": balance(db, u.id), "used_this_month": int(used or 0)},
             "readiness": readiness(db, u.id),
             "resume": {"score": last_r.score, "filename": last_r.filename, "id": last_r.id} if last_r else None,
             "repos": [{"url": r.url, "score": r.score} for r in repos],

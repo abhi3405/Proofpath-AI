@@ -64,6 +64,13 @@ def logout(body: Refresh, db: Session = Depends(get_db)):
     if rt: rt.revoked = True; db.commit()
     return {"ok": True}
 
+@router.post("/auth/resend-verification", dependencies=[Depends(limit("resend", 3, 600))])
+def resend_verification(u: User = Depends(current_user)):
+    if u.verified: return {"ok": True, "already_verified": True, "delivered": True}
+    tok = sec.make_token(u.id, "verify", 60 * 24)
+    delivered = send_mail(u.email, "Verify your ProofPath AI email", f"Open this link to verify: {settings.FRONTEND_URL}/verify?token={tok}")
+    return {"ok": True, "delivered": delivered}
+
 class TokenBody(BaseModel): token: str
 @router.post("/auth/verify-email")
 def verify_email(body: TokenBody, db: Session = Depends(get_db)):

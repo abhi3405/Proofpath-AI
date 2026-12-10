@@ -12,7 +12,7 @@ const NAV = [
 ] as any[]
 
 export default function Layout() {
-  const [open, setOpen] = useState(false); const [me, setMe] = useState<any>(null); const nav = useNavigate()
+  const [open, setOpen] = useState(false); const [me, setMe] = useState<any>(null); const [sent, setSent] = useState(''); const nav = useNavigate()
   useEffect(() => { api('/users/me').then(setMe).catch(() => nav('/login')) }, [])
   if (!auth.has()) { nav('/login'); return null }
   const logout = async () => { try { await post('/auth/logout', { refresh_token: localStorage.getItem('pp_r') }) } catch {} auth.clear(); nav('/') }
@@ -30,7 +30,9 @@ export default function Layout() {
           <Signature small />
         </div>
       </aside>
-      <main className="main"><Outlet context={{ me, setMe }} /></main>
+      <main className="main">
+        {me && !me.verified && <div className="verify-bar" role="status">Please verify your email address. <button className="btn sm" onClick={async () => { try { const r = await post('/auth/resend-verification'); setSent(r.delivered ? 'Verification email sent. Check your inbox.' : 'The email service is not set up on this server yet. Please contact the site owner.') } catch (e: any) { setSent(e.message) } }}>Resend email</button> {sent && <span className="small">{sent}</span>}</div>}
+        <Outlet context={{ me, setMe }} /></main>
       <SupportChat />
       <nav className="bottom" aria-label="Quick">
         {[['/dashboard', 'Home', LayoutDashboard], ['/resume', 'Resume', FileText], ['/studio', 'Studio', Layers], ['/interview', 'Interview', Mic], ['/credits', 'Credits', Coins]].map(([to, l, I]: any) => <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}><I size={20} />{l}</NavLink>)}

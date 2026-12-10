@@ -56,3 +56,6 @@ footer.f { border-top:1px solid var(--line); padding:2rem 1rem; text-align:cente
 .help-msg { padding:.55rem .75rem; border-radius:12px; max-width:88%; white-space:pre-wrap; font-size:.92rem } .help-msg.user { align-self:flex-end; background:var(--accent); color:#fff } .help-msg.assistant { align-self:flex-start; background:var(--panel2); border:1px solid var(--line) }
 .help-chip { cursor:pointer; color:var(--text); display:inline-block; margin:.15rem .2rem .15rem 0 }
 @media (max-width:900px){ .help-fab { bottom:4.9rem } .help-panel { bottom:.5rem; height:min(520px,calc(100vh - 6rem)) } }
+
+/* verify-email banner */
+.verify-bar { margin:-.5rem 0 1rem; padding:.6rem .9rem; border:1px solid var(--warn); border-radius:10px; background:var(--panel2); display:flex; gap:.6rem; align-items:center; flex-wrap:wrap }

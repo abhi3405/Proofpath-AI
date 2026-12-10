@@ -14,4 +14,5 @@ class Boundary extends React.Component<any, { err: any }> {
   static getDerivedStateFromError(err: any) { return { err } }
   render() { return this.state.err ? <div className="auth"><div className="card"><h2>Something broke</h2><p className="muted">{String(this.state.err.message)}</p><button className="btn primary" onClick={() => location.reload()}>Reload</button></div></div> : this.props.children }
 }
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 createRoot(document.getElementById('root')!).render(<Boundary><BrowserRouter><ToastProvider><App /></ToastProvider></BrowserRouter></Boundary>)
