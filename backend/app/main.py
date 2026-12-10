@@ -8,7 +8,7 @@ from .core.config import settings
 from .core.db import Base, engine, SessionLocal
 from . import models
 from .models import Plan
-from .api import account, career, studio, dashboard_admin
+from .api import account, career, studio, dashboard_admin, tools
 
 logging.basicConfig(level=logging.INFO, format='{"t":"%(asctime)s","lvl":"%(levelname)s","logger":"%(name)s","msg":"%(message)s"}')
 log = logging.getLogger("proofpath")
@@ -56,7 +56,7 @@ async def trace(request: Request, call_next):
     resp.headers["x-content-type-options"] = "nosniff"; resp.headers["x-frame-options"] = "DENY"; resp.headers["referrer-policy"] = "no-referrer"
     log.info("rid=%s %s %s %s %.0fms", rid, request.method, request.url.path, resp.status_code, (time.time() - t) * 1000); return resp
 
-for r in (account.router, career.router, studio.router, dashboard_admin.router): app.include_router(r, prefix="/api")
+for r in (account.router, career.router, studio.router, tools.router, dashboard_admin.router): app.include_router(r, prefix="/api")
 
 @app.get("/api/health")
 def health():

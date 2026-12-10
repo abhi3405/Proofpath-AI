@@ -11,9 +11,15 @@ from sqlalchemy.exc import IntegrityError
 
 # ---------- Razorpay ----------
 def razorpay_create_order(amount: int, receipt: str) -> dict:
-    r = httpx.post("https://api.razorpay.com/v1/orders", auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET), timeout=20,
-                   json={"amount": amount, "currency": "INR", "receipt": receipt, "payment_capture": 1})
-    if r.status_code >= 400: raise HTTPException(502, "Razorpay order creation failed")
+    try:
+        r = httpx.post("https://api.razorpay.com/v1/orders", auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET), timeout=20,
+                       json={"amount": amount, "currency": "INR", "receipt": receipt, "payment_capture": 1})
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"Could not reach Razorpay: {type(e).__name__}")
+    if r.status_code >= 400:
+        try: msg = r.json().get("error", {}).get("description", "")
+        except Exception: msg = ""
+        raise HTTPException(502, f"Razorpay order creation failed (HTTP {r.status_code}): {msg or 'no details given'}")
     return r.json()
 
 def razorpay_verify_signature(order_id: str, payment_id: str, signature: str) -> bool:

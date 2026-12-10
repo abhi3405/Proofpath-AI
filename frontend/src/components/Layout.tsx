@@ -6,7 +6,7 @@ import Signature, { Logo } from './Signature'
 
 const NAV = [
   ['MAIN', [['/dashboard', 'Dashboard', LayoutDashboard], ['/assistant', 'AI Career Assistant', Bot], ['/resume', 'Resume Intelligence', FileText], ['/github', 'GitHub Analyzer', Github], ['/jobs', 'Job Matcher', Briefcase], ['/interview', 'Mock Interview', Mic], ['/skills', 'Skill Intelligence', Sparkles], ['/analytics', 'Career Analytics', LineChart]]],
-  ['WORKSPACE (FREE)', [['/studio', 'ProofPath Studio', Layers], ['/studio/docs', 'My Documents', FolderOpen], ['/studio/new', 'Create Document', FilePlus], ['/studio/presentations', 'Presentations', Presentation], ['/studio/spreadsheets', 'Spreadsheets', Table2], ['/studio/pdf', 'PDF Tools', FileDigit], ['/studio/convert', 'File Converter', Repeat]]],
+  ['WORKSPACE (FREE)', [['/studio', 'ProofPath Studio', Layers], ['/studio/docs', 'My Documents', FolderOpen], ['/studio/new', 'Create Document', FilePlus], ['/studio/presentations', 'Presentations', Presentation], ['/studio/spreadsheets', 'Spreadsheets', Table2], ['/studio/pdf', 'PDF Tools', FileDigit], ['/studio/merge', 'Merge & Compress', Layers], ['/studio/convert', 'File Converter', Repeat]]],
   ['ACCOUNT', [['/profile', 'My Profile', User], ['/credits', 'My AI Credits', Coins], ['/pricing', 'Pricing & Plans', Tag], ['/payments', 'Payment History', Receipt], ['/settings', 'Settings', Settings], ['/help', 'Help & Support', LifeBuoy]]],
 ] as any[]
 
