@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate, Link } from 'react-router-dom'
 import { LayoutDashboard, Bot, FileText, Github, Briefcase, Mic, Sparkles, LineChart, FolderOpen, FilePlus, Presentation, Table2, FileDigit, Repeat, User, Coins, Tag, Receipt, Settings, LifeBuoy, Shield, Menu, LogOut, Layers } from 'lucide-react'
 import { api, auth, post } from '../services/api'
 import Signature, { Logo } from './Signature'
+import SupportChat from './SupportChat'
 
 const NAV = [
   ['MAIN', [['/dashboard', 'Dashboard', LayoutDashboard], ['/assistant', 'AI Career Assistant', Bot], ['/resume', 'Resume Intelligence', FileText], ['/github', 'GitHub Analyzer', Github], ['/jobs', 'Job Matcher', Briefcase], ['/interview', 'Mock Interview', Mic], ['/skills', 'Skill Intelligence', Sparkles], ['/analytics', 'Career Analytics', LineChart]]],
@@ -30,6 +31,7 @@ export default function Layout() {
         </div>
       </aside>
       <main className="main"><Outlet context={{ me, setMe }} /></main>
+      <SupportChat />
       <nav className="bottom" aria-label="Quick">
         {[['/dashboard', 'Home', LayoutDashboard], ['/resume', 'Resume', FileText], ['/studio', 'Studio', Layers], ['/interview', 'Interview', Mic], ['/credits', 'Credits', Coins]].map(([to, l, I]: any) => <NavLink key={to} to={to} className={({ isActive }) => (isActive ? 'active' : '')}><I size={20} />{l}</NavLink>)}
       </nav>
