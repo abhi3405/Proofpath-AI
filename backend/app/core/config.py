@@ -46,6 +46,7 @@ class Settings:
     STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY")
     STRIPE_WEBHOOK_SECRET = env("STRIPE_WEBHOOK_SECRET")
     # SMTP (optional; otherwise links are printed to the server log in development)
+    BREVO_API_KEY = env("BREVO_API_KEY")   # email over HTTPS (works on Render free). SMTP_FROM must be a sender verified in Brevo
     SMTP_HOST = env("SMTP_HOST"); SMTP_PORT = int(env("SMTP_PORT", "587"))
     SMTP_USER = env("SMTP_USER"); SMTP_PASSWORD = env("SMTP_PASSWORD"); SMTP_FROM = env("SMTP_FROM", "no-reply@proofpath.local")
     # Credit costs (AI features only. Studio is NEVER charged.)
